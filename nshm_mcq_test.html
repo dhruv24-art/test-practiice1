@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NSHM B-ACE Scholarship Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1928;
+    --card: #221f35;
+    --border: #2e2b45;
+    --accent: #f7b731;
+    --accent2: #e74c3c;
+    --text: #fffffe;
+    --muted: #a8a4c0;
+    --correct: #2ecc71;
+    --wrong: #e74c3c;
+    --sec-a: #f7b731;
+    --sec-b: #9b59b6;
+    --sec-c: #3498db;
+    --sec-d: #2ecc71;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #1a1928 0%, #0f0e17 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 28px 20px 22px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #0f0e17;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 4vw, 34px);
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--text);
+  }
+  header h1 span { color: var(--accent); }
+  .meta-row {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .meta-item {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .meta-item strong { color: var(--text); }
+
+  /* ── TIMER BAR ── */
+  #timer-bar {
+    background: var(--surface);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  #timer-display {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 2px;
+    min-width: 80px;
+    text-align: center;
+  }
+  #timer-display.danger { color: var(--wrong); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:.5 } }
+
+  /* ── PROGRESS ── */
+  #progress-area {
+    background: var(--surface);
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  #progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #f7b731cc);
+    border-radius: 10px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 30px 16px 60px;
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 36px 0 20px;
+  }
+  .section-heading:first-child { margin-top: 0; }
+  .sec-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .section-heading h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(15px, 3vw, 20px);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .sec-line { flex: 1; height: 1px; background: var(--border); }
+  .sec-count {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 20px 18px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .q-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    border-radius: 14px 0 0 14px;
+    background: var(--sec-color, var(--accent));
+  }
+  .q-card.answered { border-color: var(--sec-color, var(--accent)); }
+
+  .q-number {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .q-text {
+    font-size: clamp(14px, 2.5vw, 16px);
+    font-weight: 500;
+    line-height: 1.55;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 520px) {
+    .options-grid { grid-template-columns: 1fr; }
+  }
+
+  .option-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-size: 14px;
+    color: var(--muted);
+    user-select: none;
+  }
+  .option-label:hover {
+    border-color: var(--sec-color, var(--accent));
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+  .option-label input[type="radio"] { display: none; }
+  .opt-bubble {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.18s;
+  }
+  .option-label:hover .opt-bubble {
+    border-color: var(--sec-color, var(--accent));
+    color: var(--sec-color, var(--accent));
+  }
+
+  /* Selected state */
+  .option-label.selected {
+    background: color-mix(in srgb, var(--sec-color, var(--accent)) 15%, transparent);
+    border-color: var(--sec-color, var(--accent));
+    color: var(--text);
+  }
+  .option-label.selected .opt-bubble {
+    background: var(--sec-color, var(--accent));
+    border-color: var(--sec-color, var(--accent));
+    color: #0f0e17;
+  }
+
+  /* Reviewed states */
+  .option-label.correct-ans {
+    background: color-mix(in srgb, var(--correct) 18%, transparent);
+    border-color: var(--correct);
+    color: var(--text);
+  }
+  .option-label.correct-ans .opt-bubble {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #fff;
+  }
+  .option-label.wrong-ans {
+    background: color-mix(in srgb, var(--wrong) 18%, transparent);
+    border-color: var(--wrong);
+    color: var(--text);
+  }
+  .option-label.wrong-ans .opt-bubble {
+    background: var(--wrong);
+    border-color: var(--wrong);
+    color: #fff;
+  }
+
+  /* ── SUBMIT BUTTON ── */
+  #submit-area {
+    text-align: center;
+    margin-top: 40px;
+  }
+  #submit-btn {
+    background: var(--accent);
+    color: #0f0e17;
+    border: none;
+    border-radius: 12px;
+    padding: 16px 54px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 6px 30px rgba(247,183,49,0.3);
+  }
+  #submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 40px rgba(247,183,49,0.45);
+  }
+  #unanswered-warn {
+    color: var(--wrong);
+    font-size: 13px;
+    margin-top: 10px;
+    display: none;
+  }
+
+  /* ── RESULT PANEL ── */
+  #result-panel {
+    display: none;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 16px 80px;
+  }
+  .score-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 30px;
+    text-align: center;
+    margin-bottom: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .score-card::after {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(247,183,49,0.12), transparent 70%);
+  }
+  .score-label {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .score-number {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(54px, 12vw, 90px);
+    font-weight: 900;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .score-total {
+    font-size: 22px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .grade-tag {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 8px 24px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 36px;
+  }
+  @media (max-width: 480px) { .stat-row { grid-template-columns: 1fr 1fr; } }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 12px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 700;
+  }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .sec-breakdown {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 20px;
+    margin-bottom: 36px;
+  }
+  .sec-breakdown h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    margin-bottom: 16px;
+  }
+  .breakdown-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+  .bd-name { min-width: 160px; color: var(--muted); }
+  .bd-bar-wrap { flex: 1; background: var(--border); border-radius: 8px; height: 8px; overflow: hidden; }
+  .bd-bar { height: 100%; border-radius: 8px; transition: width 0.8s ease; }
+  .bd-score { min-width: 60px; text-align: right; font-weight: 600; }
+
+  .result-review-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  #retake-btn {
+    background: transparent;
+    color: var(--accent);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px 48px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 30px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  #retake-btn:hover { background: var(--accent); color: #0f0e17; }
+
+  /* ── FLOATING NAV DOTS ── */
+  #nav-dots {
+    position: fixed;
+    bottom: 18px;
+    right: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 200;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  @media (max-width: 480px) { #nav-dots { display: none; } }
+  .nav-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .nav-dot.done { background: var(--correct); }
+  .nav-dot:hover { transform: scale(1.4); }
+
+  /* scroll reveal */
+  .q-card { animation: fadeUp 0.4s both; }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Scholarship Examination</div>
+  <h1>NSHM B-ACE <span>Scholarship Exam</span></h1>
+  <div class="meta-row">
+    <div class="meta-item">⏱ Duration: <strong>60 Min</strong></div>
+    <div class="meta-item">📋 Questions: <strong>60</strong></div>
+    <div class="meta-item">🎯 Marks: <strong>60</strong></div>
+    <div class="meta-item">✅ No Negative Marking</div>
+  </div>
+</header>
+
+<div id="timer-bar">
+  <span>⏳ Time Remaining:</span>
+  <div id="timer-display">60:00</div>
+</div>
+
+<div id="progress-area">
+  <div class="progress-label">
+    <span>Progress</span>
+    <span id="prog-text">0 / 60 answered</span>
+  </div>
+  <div class="progress-bar"><div id="progress-fill"></div></div>
+</div>
+
+<!-- ── EXAM FORM ── -->
+<main id="exam-main">
+
+  <!-- Section A -->
+  <div class="section-heading">
+    <div class="sec-dot" style="background:var(--sec-a)"></div>
+    <h2 style="color:var(--sec-a)">Section A — Quantitative Aptitude</h2>
+    <div class="sec-line"></div>
+    <div class="sec-count">20 Questions</div>
+  </div>
+
+  <!-- Q1–Q20 -->
+
+  <!-- Q1 -->
+  <div class="q-card" id="qc1" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 1</div>
+    <div class="q-text">Find 20% of 750.</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,1,'A')"><input type="radio" name="q1" value="A"><div class="opt-bubble">A</div>120</label>
+      <label class="option-label" onclick="pick(this,1,'B')"><input type="radio" name="q1" value="B"><div class="opt-bubble">B</div>140</label>
+      <label class="option-label" onclick="pick(this,1,'C')"><input type="radio" name="q1" value="C"><div class="opt-bubble">C</div>150</label>
+      <label class="option-label" onclick="pick(this,1,'D')"><input type="radio" name="q1" value="D"><div class="opt-bubble">D</div>160</label>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-card" id="qc2" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 2</div>
+    <div class="q-text">A product costing ₹1200 is sold at ₹1380. Profit percentage is:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,2,'A')"><input type="radio" name="q2" value="A"><div class="opt-bubble">A</div>10%</label>
+      <label class="option-label" onclick="pick(this,2,'B')"><input type="radio" name="q2" value="B"><div class="opt-bubble">B</div>12%</label>
+      <label class="option-label" onclick="pick(this,2,'C')"><input type="radio" name="q2" value="C"><div class="opt-bubble">C</div>15%</label>
+      <label class="option-label" onclick="pick(this,2,'D')"><input type="radio" name="q2" value="D"><div class="opt-bubble">D</div>18%</label>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-card" id="qc3" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 3</div>
+    <div class="q-text">The ratio of boys to girls in a class is 5:4. If boys are 25, girls are:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,3,'A')"><input type="radio" name="q3" value="A"><div class="opt-bubble">A</div>15</label>
+      <label class="option-label" onclick="pick(this,3,'B')"><input type="radio" name="q3" value="B"><div class="opt-bubble">B</div>18</label>
+      <label class="option-label" onclick="pick(this,3,'C')"><input type="radio" name="q3" value="C"><div class="opt-bubble">C</div>20</label>
+      <label class="option-label" onclick="pick(this,3,'D')"><input type="radio" name="q3" value="D"><div class="opt-bubble">D</div>22</label>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-card" id="qc4" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 4</div>
+    <div class="q-text">Average of 15, 25, 35, 45, 55 is:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,4,'A')"><input type="radio" name="q4" value="A"><div class="opt-bubble">A</div>25</label>
+      <label class="option-label" onclick="pick(this,4,'B')"><input type="radio" name="q4" value="B"><div class="opt-bubble">B</div>30</label>
+      <label class="option-label" onclick="pick(this,4,'C')"><input type="radio" name="q4" value="C"><div class="opt-bubble">C</div>35</label>
+      <label class="option-label" onclick="pick(this,4,'D')"><input type="radio" name="q4" value="D"><div class="opt-bubble">D</div>40</label>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-card" id="qc5" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 5</div>
+    <div class="q-text">A train covers 240 km in 4 hours. Speed is:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,5,'A')"><input type="radio" name="q5" value="A"><div class="opt-bubble">A</div>50 km/h</label>
+      <label class="option-label" onclick="pick(this,5,'B')"><input type="radio" name="q5" value="B"><div class="opt-bubble">B</div>55 km/h</label>
+      <label class="option-label" onclick="pick(this,5,'C')"><input type="radio" name="q5" value="C"><div class="opt-bubble">C</div>60 km/h</label>
+      <label class="option-label" onclick="pick(this,5,'D')"><input type="radio" name="q5" value="D"><div class="opt-bubble">D</div>65 km/h</label>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="q-card" id="qc6" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 6</div>
+    <div class="q-text">Simple interest on ₹2000 at 5% for 2 years:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,6,'A')"><input type="radio" name="q6" value="A"><div class="opt-bubble">A</div>₹150</label>
+      <label class="option-label" onclick="pick(this,6,'B')"><input type="radio" name="q6" value="B"><div class="opt-bubble">B</div>₹180</label>
+      <label class="option-label" onclick="pick(this,6,'C')"><input type="radio" name="q6" value="C"><div class="opt-bubble">C</div>₹200</label>
+      <label class="option-label" onclick="pick(this,6,'D')"><input type="radio" name="q6" value="D"><div class="opt-bubble">D</div>₹250</label>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="q-card" id="qc7" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 7</div>
+    <div class="q-text">Find 35% of 400.</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,7,'A')"><input type="radio" name="q7" value="A"><div class="opt-bubble">A</div>120</label>
+      <label class="option-label" onclick="pick(this,7,'B')"><input type="radio" name="q7" value="B"><div class="opt-bubble">B</div>130</label>
+      <label class="option-label" onclick="pick(this,7,'C')"><input type="radio" name="q7" value="C"><div class="opt-bubble">C</div>140</label>
+      <label class="option-label" onclick="pick(this,7,'D')"><input type="radio" name="q7" value="D"><div class="opt-bubble">D</div>150</label>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="q-card" id="qc8" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 8</div>
+    <div class="q-text">If 5 workers complete work in 10 days, one worker completes it in:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,8,'A')"><input type="radio" name="q8" value="A"><div class="opt-bubble">A</div>2 days</label>
+      <label class="option-label" onclick="pick(this,8,'B')"><input type="radio" name="q8" value="B"><div class="opt-bubble">B</div>10 days</label>
+      <label class="option-label" onclick="pick(this,8,'C')"><input type="radio" name="q8" value="C"><div class="opt-bubble">C</div>50 days</label>
+      <label class="option-label" onclick="pick(this,8,'D')"><input type="radio" name="q8" value="D"><div class="opt-bubble">D</div>25 days</label>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="q-card" id="qc9" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 9</div>
+    <div class="q-text">Solve: 24 × 5 ÷ 6</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,9,'A')"><input type="radio" name="q9" value="A"><div class="opt-bubble">A</div>15</label>
+      <label class="option-label" onclick="pick(this,9,'B')"><input type="radio" name="q9" value="B"><div class="opt-bubble">B</div>18</label>
+      <label class="option-label" onclick="pick(this,9,'C')"><input type="radio" name="q9" value="C"><div class="opt-bubble">C</div>20</label>
+      <label class="option-label" onclick="pick(this,9,'D')"><input type="radio" name="q9" value="D"><div class="opt-bubble">D</div>25</label>
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="q-card" id="qc10" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 10</div>
+    <div class="q-text">Square root of 144 is:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,10,'A')"><input type="radio" name="q10" value="A"><div class="opt-bubble">A</div>10</label>
+      <label class="option-label" onclick="pick(this,10,'B')"><input type="radio" name="q10" value="B"><div class="opt-bubble">B</div>11</label>
+      <label class="option-label" onclick="pick(this,10,'C')"><input type="radio" name="q10" value="C"><div class="opt-bubble">C</div>12</label>
+      <label class="option-label" onclick="pick(this,10,'D')"><input type="radio" name="q10" value="D"><div class="opt-bubble">D</div>13</label>
+    </div>
+  </div>
+
+  <!-- Q11 -->
+  <div class="q-card" id="qc11" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 11</div>
+    <div class="q-text">Find next number: 3, 6, 12, 24, ?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,11,'A')"><input type="radio" name="q11" value="A"><div class="opt-bubble">A</div>36</label>
+      <label class="option-label" onclick="pick(this,11,'B')"><input type="radio" name="q11" value="B"><div class="opt-bubble">B</div>42</label>
+      <label class="option-label" onclick="pick(this,11,'C')"><input type="radio" name="q11" value="C"><div class="opt-bubble">C</div>48</label>
+      <label class="option-label" onclick="pick(this,11,'D')"><input type="radio" name="q11" value="D"><div class="opt-bubble">D</div>54</label>
+    </div>
+  </div>
+
+  <!-- Q12 -->
+  <div class="q-card" id="qc12" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 12</div>
+    <div class="q-text">A shopkeeper gives 10% discount on ₹500. Final price:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,12,'A')"><input type="radio" name="q12" value="A"><div class="opt-bubble">A</div>₹400</label>
+      <label class="option-label" onclick="pick(this,12,'B')"><input type="radio" name="q12" value="B"><div class="opt-bubble">B</div>₹425</label>
+      <label class="option-label" onclick="pick(this,12,'C')"><input type="radio" name="q12" value="C"><div class="opt-bubble">C</div>₹450</label>
+      <label class="option-label" onclick="pick(this,12,'D')"><input type="radio" name="q12" value="D"><div class="opt-bubble">D</div>₹475</label>
+    </div>
+  </div>
+
+  <!-- Q13 -->
+  <div class="q-card" id="qc13" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 13</div>
+    <div class="q-text">If x = 15 and y = 7, x + y = ?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,13,'A')"><input type="radio" name="q13" value="A"><div class="opt-bubble">A</div>20</label>
+      <label class="option-label" onclick="pick(this,13,'B')"><input type="radio" name="q13" value="B"><div class="opt-bubble">B</div>21</label>
+      <label class="option-label" onclick="pick(this,13,'C')"><input type="radio" name="q13" value="C"><div class="opt-bubble">C</div>22</label>
+      <label class="option-label" onclick="pick(this,13,'D')"><input type="radio" name="q13" value="D"><div class="opt-bubble">D</div>23</label>
+    </div>
+  </div>
+
+  <!-- Q14 -->
+  <div class="q-card" id="qc14" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 14</div>
+    <div class="q-text">A man travels 180 km in 3 hours. Speed:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,14,'A')"><input type="radio" name="q14" value="A"><div class="opt-bubble">A</div>50 km/h</label>
+      <label class="option-label" onclick="pick(this,14,'B')"><input type="radio" name="q14" value="B"><div class="opt-bubble">B</div>55 km/h</label>
+      <label class="option-label" onclick="pick(this,14,'C')"><input type="radio" name="q14" value="C"><div class="opt-bubble">C</div>60 km/h</label>
+      <label class="option-label" onclick="pick(this,14,'D')"><input type="radio" name="q14" value="D"><div class="opt-bubble">D</div>65 km/h</label>
+    </div>
+  </div>
+
+  <!-- Q15 -->
+  <div class="q-card" id="qc15" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 15</div>
+    <div class="q-text">What is 15% of 300?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,15,'A')"><input type="radio" name="q15" value="A"><div class="opt-bubble">A</div>35</label>
+      <label class="option-label" onclick="pick(this,15,'B')"><input type="radio" name="q15" value="B"><div class="opt-bubble">B</div>40</label>
+      <label class="option-label" onclick="pick(this,15,'C')"><input type="radio" name="q15" value="C"><div class="opt-bubble">C</div>45</label>
+      <label class="option-label" onclick="pick(this,15,'D')"><input type="radio" name="q15" value="D"><div class="opt-bubble">D</div>50</label>
+    </div>
+  </div>
+
+  <!-- Q16 -->
+  <div class="q-card" id="qc16" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 16</div>
+    <div class="q-text">A sum doubles in 5 years at simple interest. Rate is:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,16,'A')"><input type="radio" name="q16" value="A"><div class="opt-bubble">A</div>10%</label>
+      <label class="option-label" onclick="pick(this,16,'B')"><input type="radio" name="q16" value="B"><div class="opt-bubble">B</div>15%</label>
+      <label class="option-label" onclick="pick(this,16,'C')"><input type="radio" name="q16" value="C"><div class="opt-bubble">C</div>20%</label>
+      <label class="option-label" onclick="pick(this,16,'D')"><input type="radio" name="q16" value="D"><div class="opt-bubble">D</div>25%</label>
+    </div>
+  </div>
+
+  <!-- Q17 -->
+  <div class="q-card" id="qc17" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 17</div>
+    <div class="q-text">Solve: 18 + 12 ÷ 3</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,17,'A')"><input type="radio" name="q17" value="A"><div class="opt-bubble">A</div>10</label>
+      <label class="option-label" onclick="pick(this,17,'B')"><input type="radio" name="q17" value="B"><div class="opt-bubble">B</div>18</label>
+      <label class="option-label" onclick="pick(this,17,'C')"><input type="radio" name="q17" value="C"><div class="opt-bubble">C</div>20</label>
+      <label class="option-label" onclick="pick(this,17,'D')"><input type="radio" name="q17" value="D"><div class="opt-bubble">D</div>22</label>
+    </div>
+  </div>
+
+  <!-- Q18 -->
+  <div class="q-card" id="qc18" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 18</div>
+    <div class="q-text">The perimeter of a square of side 8 cm:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,18,'A')"><input type="radio" name="q18" value="A"><div class="opt-bubble">A</div>24 cm</label>
+      <label class="option-label" onclick="pick(this,18,'B')"><input type="radio" name="q18" value="B"><div class="opt-bubble">B</div>28 cm</label>
+      <label class="option-label" onclick="pick(this,18,'C')"><input type="radio" name="q18" value="C"><div class="opt-bubble">C</div>32 cm</label>
+      <label class="option-label" onclick="pick(this,18,'D')"><input type="radio" name="q18" value="D"><div class="opt-bubble">D</div>36 cm</label>
+    </div>
+  </div>
+
+  <!-- Q19 -->
+  <div class="q-card" id="qc19" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 19</div>
+    <div class="q-text">Find cube of 3.</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,19,'A')"><input type="radio" name="q19" value="A"><div class="opt-bubble">A</div>9</label>
+      <label class="option-label" onclick="pick(this,19,'B')"><input type="radio" name="q19" value="B"><div class="opt-bubble">B</div>18</label>
+      <label class="option-label" onclick="pick(this,19,'C')"><input type="radio" name="q19" value="C"><div class="opt-bubble">C</div>27</label>
+      <label class="option-label" onclick="pick(this,19,'D')"><input type="radio" name="q19" value="D"><div class="opt-bubble">D</div>36</label>
+    </div>
+  </div>
+
+  <!-- Q20 -->
+  <div class="q-card" id="qc20" style="--sec-color:var(--sec-a)">
+    <div class="q-number">Question 20</div>
+    <div class="q-text">Find next number: 5, 10, 20, 40, ?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,20,'A')"><input type="radio" name="q20" value="A"><div class="opt-bubble">A</div>60</label>
+      <label class="option-label" onclick="pick(this,20,'B')"><input type="radio" name="q20" value="B"><div class="opt-bubble">B</div>70</label>
+      <label class="option-label" onclick="pick(this,20,'C')"><input type="radio" name="q20" value="C"><div class="opt-bubble">C</div>80</label>
+      <label class="option-label" onclick="pick(this,20,'D')"><input type="radio" name="q20" value="D"><div class="opt-bubble">D</div>90</label>
+    </div>
+  </div>
+
+  <!-- Section B -->
+  <div class="section-heading">
+    <div class="sec-dot" style="background:var(--sec-b)"></div>
+    <h2 style="color:var(--sec-b)">Section B — Logical Reasoning</h2>
+    <div class="sec-line"></div>
+    <div class="sec-count">20 Questions</div>
+  </div>
+
+  <!-- Q21 -->
+  <div class="q-card" id="qc21" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 21</div>
+    <div class="q-text">Find odd one out:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,21,'A')"><input type="radio" name="q21" value="A"><div class="opt-bubble">A</div>Rose</label>
+      <label class="option-label" onclick="pick(this,21,'B')"><input type="radio" name="q21" value="B"><div class="opt-bubble">B</div>Lily</label>
+      <label class="option-label" onclick="pick(this,21,'C')"><input type="radio" name="q21" value="C"><div class="opt-bubble">C</div>Lotus</label>
+      <label class="option-label" onclick="pick(this,21,'D')"><input type="radio" name="q21" value="D"><div class="opt-bubble">D</div>Potato</label>
+    </div>
+  </div>
+
+  <!-- Q22 -->
+  <div class="q-card" id="qc22" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 22</div>
+    <div class="q-text">If CAT = DBU, then SUN = ?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,22,'A')"><input type="radio" name="q22" value="A"><div class="opt-bubble">A</div>TVO</label>
+      <label class="option-label" onclick="pick(this,22,'B')"><input type="radio" name="q22" value="B"><div class="opt-bubble">B</div>TVN</label>
+      <label class="option-label" onclick="pick(this,22,'C')"><input type="radio" name="q22" value="C"><div class="opt-bubble">C</div>TWM</label>
+      <label class="option-label" onclick="pick(this,22,'D')"><input type="radio" name="q22" value="D"><div class="opt-bubble">D</div>UVP</label>
+    </div>
+  </div>
+
+  <!-- Q23 -->
+  <div class="q-card" id="qc23" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 23</div>
+    <div class="q-text">Complete series: 2, 4, 6, 8, ?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,23,'A')"><input type="radio" name="q23" value="A"><div class="opt-bubble">A</div>9</label>
+      <label class="option-label" onclick="pick(this,23,'B')"><input type="radio" name="q23" value="B"><div class="opt-bubble">B</div>10</label>
+      <label class="option-label" onclick="pick(this,23,'C')"><input type="radio" name="q23" value="C"><div class="opt-bubble">C</div>12</label>
+      <label class="option-label" onclick="pick(this,23,'D')"><input type="radio" name="q23" value="D"><div class="opt-bubble">D</div>14</label>
+    </div>
+  </div>
+
+  <!-- Q24 -->
+  <div class="q-card" id="qc24" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 24</div>
+    <div class="q-text">Rahul is taller than Aman but shorter than Vivek. Who is tallest?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,24,'A')"><input type="radio" name="q24" value="A"><div class="opt-bubble">A</div>Rahul</label>
+      <label class="option-label" onclick="pick(this,24,'B')"><input type="radio" name="q24" value="B"><div class="opt-bubble">B</div>Aman</label>
+      <label class="option-label" onclick="pick(this,24,'C')"><input type="radio" name="q24" value="C"><div class="opt-bubble">C</div>Vivek</label>
+      <label class="option-label" onclick="pick(this,24,'D')"><input type="radio" name="q24" value="D"><div class="opt-bubble">D</div>Cannot say</label>
+    </div>
+  </div>
+
+  <!-- Q25 -->
+  <div class="q-card" id="qc25" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 25</div>
+    <div class="q-text">Which direction is opposite to North?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,25,'A')"><input type="radio" name="q25" value="A"><div class="opt-bubble">A</div>East</label>
+      <label class="option-label" onclick="pick(this,25,'B')"><input type="radio" name="q25" value="B"><div class="opt-bubble">B</div>West</label>
+      <label class="option-label" onclick="pick(this,25,'C')"><input type="radio" name="q25" value="C"><div class="opt-bubble">C</div>South</label>
+      <label class="option-label" onclick="pick(this,25,'D')"><input type="radio" name="q25" value="D"><div class="opt-bubble">D</div>North-East</label>
+    </div>
+  </div>
+
+  <!-- Q26 -->
+  <div class="q-card" id="qc26" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 26</div>
+    <div class="q-text">Find missing number: 5, 10, 15, 20, ?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,26,'A')"><input type="radio" name="q26" value="A"><div class="opt-bubble">A</div>21</label>
+      <label class="option-label" onclick="pick(this,26,'B')"><input type="radio" name="q26" value="B"><div class="opt-bubble">B</div>22</label>
+      <label class="option-label" onclick="pick(this,26,'C')"><input type="radio" name="q26" value="C"><div class="opt-bubble">C</div>24</label>
+      <label class="option-label" onclick="pick(this,26,'D')"><input type="radio" name="q26" value="D"><div class="opt-bubble">D</div>25</label>
+    </div>
+  </div>
+
+  <!-- Q27 -->
+  <div class="q-card" id="qc27" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 27</div>
+    <div class="q-text">Choose related word: Bird : Fly :: Fish : ?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,27,'A')"><input type="radio" name="q27" value="A"><div class="opt-bubble">A</div>Jump</label>
+      <label class="option-label" onclick="pick(this,27,'B')"><input type="radio" name="q27" value="B"><div class="opt-bubble">B</div>Crawl</label>
+      <label class="option-label" onclick="pick(this,27,'C')"><input type="radio" name="q27" value="C"><div class="opt-bubble">C</div>Swim</label>
+      <label class="option-label" onclick="pick(this,27,'D')"><input type="radio" name="q27" value="D"><div class="opt-bubble">D</div>Walk</label>
+    </div>
+  </div>
+
+  <!-- Q28 -->
+  <div class="q-card" id="qc28" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 28</div>
+    <div class="q-text">If BOOK = CPPL, then BALL = ?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,28,'A')"><input type="radio" name="q28" value="A"><div class="opt-bubble">A</div>CBMM</label>
+      <label class="option-label" onclick="pick(this,28,'B')"><input type="radio" name="q28" value="B"><div class="opt-bubble">B</div>DANN</label>
+      <label class="option-label" onclick="pick(this,28,'C')"><input type="radio" name="q28" value="C"><div class="opt-bubble">C</div>CBMM</label>
+      <label class="option-label" onclick="pick(this,28,'D')"><input type="radio" name="q28" value="D"><div class="opt-bubble">D</div>DBNN</label>
+    </div>
+  </div>
+
+  <!-- Q29 -->
+  <div class="q-card" id="qc29" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 29</div>
+    <div class="q-text">Odd one out:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,29,'A')"><input type="radio" name="q29" value="A"><div class="opt-bubble">A</div>Circle</label>
+      <label class="option-label" onclick="pick(this,29,'B')"><input type="radio" name="q29" value="B"><div class="opt-bubble">B</div>Rectangle</label>
+      <label class="option-label" onclick="pick(this,29,'C')"><input type="radio" name="q29" value="C"><div class="opt-bubble">C</div>Triangle</label>
+      <label class="option-label" onclick="pick(this,29,'D')"><input type="radio" name="q29" value="D"><div class="opt-bubble">D</div>Banana</label>
+    </div>
+  </div>
+
+  <!-- Q30 -->
+  <div class="q-card" id="qc30" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 30</div>
+    <div class="q-text">Find next letter: A, D, G, J, ?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,30,'A')"><input type="radio" name="q30" value="A"><div class="opt-bubble">A</div>K</label>
+      <label class="option-label" onclick="pick(this,30,'B')"><input type="radio" name="q30" value="B"><div class="opt-bubble">B</div>L</label>
+      <label class="option-label" onclick="pick(this,30,'C')"><input type="radio" name="q30" value="C"><div class="opt-bubble">C</div>M</label>
+      <label class="option-label" onclick="pick(this,30,'D')"><input type="radio" name="q30" value="D"><div class="opt-bubble">D</div>N</label>
+    </div>
+  </div>
+
+  <!-- Q31 -->
+  <div class="q-card" id="qc31" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 31</div>
+    <div class="q-text">If today is Wednesday, what day after 8 days?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,31,'A')"><input type="radio" name="q31" value="A"><div class="opt-bubble">A</div>Wednesday</label>
+      <label class="option-label" onclick="pick(this,31,'B')"><input type="radio" name="q31" value="B"><div class="opt-bubble">B</div>Thursday</label>
+      <label class="option-label" onclick="pick(this,31,'C')"><input type="radio" name="q31" value="C"><div class="opt-bubble">C</div>Friday</label>
+      <label class="option-label" onclick="pick(this,31,'D')"><input type="radio" name="q31" value="D"><div class="opt-bubble">D</div>Saturday</label>
+    </div>
+  </div>
+
+  <!-- Q32 -->
+  <div class="q-card" id="qc32" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 32</div>
+    <div class="q-text">Clock shows 6 PM. Angle between hands:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,32,'A')"><input type="radio" name="q32" value="A"><div class="opt-bubble">A</div>90°</label>
+      <label class="option-label" onclick="pick(this,32,'B')"><input type="radio" name="q32" value="B"><div class="opt-bubble">B</div>120°</label>
+      <label class="option-label" onclick="pick(this,32,'C')"><input type="radio" name="q32" value="C"><div class="opt-bubble">C</div>180°</label>
+      <label class="option-label" onclick="pick(this,32,'D')"><input type="radio" name="q32" value="D"><div class="opt-bubble">D</div>360°</label>
+    </div>
+  </div>
+
+  <!-- Q33 -->
+  <div class="q-card" id="qc33" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 33</div>
+    <div class="q-text">Find next number: 1, 1, 2, 3, 5, ?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,33,'A')"><input type="radio" name="q33" value="A"><div class="opt-bubble">A</div>6</label>
+      <label class="option-label" onclick="pick(this,33,'B')"><input type="radio" name="q33" value="B"><div class="opt-bubble">B</div>7</label>
+      <label class="option-label" onclick="pick(this,33,'C')"><input type="radio" name="q33" value="C"><div class="opt-bubble">C</div>8</label>
+      <label class="option-label" onclick="pick(this,33,'D')"><input type="radio" name="q33" value="D"><div class="opt-bubble">D</div>9</label>
+    </div>
+  </div>
+
+  <!-- Q34 -->
+  <div class="q-card" id="qc34" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 34</div>
+    <div class="q-text">Choose different one:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,34,'A')"><input type="radio" name="q34" value="A"><div class="opt-bubble">A</div>Mango</label>
+      <label class="option-label" onclick="pick(this,34,'B')"><input type="radio" name="q34" value="B"><div class="opt-bubble">B</div>Apple</label>
+      <label class="option-label" onclick="pick(this,34,'C')"><input type="radio" name="q34" value="C"><div class="opt-bubble">C</div>Carrot</label>
+      <label class="option-label" onclick="pick(this,34,'D')"><input type="radio" name="q34" value="D"><div class="opt-bubble">D</div>Banana</label>
+    </div>
+  </div>
+
+  <!-- Q35 -->
+  <div class="q-card" id="qc35" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 35</div>
+    <div class="q-text">If PEN = QFO, then MAP = ?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,35,'A')"><input type="radio" name="q35" value="A"><div class="opt-bubble">A</div>NBQ</label>
+      <label class="option-label" onclick="pick(this,35,'B')"><input type="radio" name="q35" value="B"><div class="opt-bubble">B</div>NBO</label>
+      <label class="option-label" onclick="pick(this,35,'C')"><input type="radio" name="q35" value="C"><div class="opt-bubble">C</div>NBP</label>
+      <label class="option-label" onclick="pick(this,35,'D')"><input type="radio" name="q35" value="D"><div class="opt-bubble">D</div>OAQ</label>
+    </div>
+  </div>
+
+  <!-- Q36 -->
+  <div class="q-card" id="qc36" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 36</div>
+    <div class="q-text">Find missing: 4, 8, 16, 32, ?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,36,'A')"><input type="radio" name="q36" value="A"><div class="opt-bubble">A</div>48</label>
+      <label class="option-label" onclick="pick(this,36,'B')"><input type="radio" name="q36" value="B"><div class="opt-bubble">B</div>56</label>
+      <label class="option-label" onclick="pick(this,36,'C')"><input type="radio" name="q36" value="C"><div class="opt-bubble">C</div>64</label>
+      <label class="option-label" onclick="pick(this,36,'D')"><input type="radio" name="q36" value="D"><div class="opt-bubble">D</div>72</label>
+    </div>
+  </div>
+
+  <!-- Q37 -->
+  <div class="q-card" id="qc37" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 37</div>
+    <div class="q-text">Which is smallest?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,37,'A')"><input type="radio" name="q37" value="A"><div class="opt-bubble">A</div>0.2</label>
+      <label class="option-label" onclick="pick(this,37,'B')"><input type="radio" name="q37" value="B"><div class="opt-bubble">B</div>0.02</label>
+      <label class="option-label" onclick="pick(this,37,'C')"><input type="radio" name="q37" value="C"><div class="opt-bubble">C</div>0.002</label>
+      <label class="option-label" onclick="pick(this,37,'D')"><input type="radio" name="q37" value="D"><div class="opt-bubble">D</div>0.0002</label>
+    </div>
+  </div>
+
+  <!-- Q38 -->
+  <div class="q-card" id="qc38" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 38</div>
+    <div class="q-text">Direction opposite to West:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,38,'A')"><input type="radio" name="q38" value="A"><div class="opt-bubble">A</div>North</label>
+      <label class="option-label" onclick="pick(this,38,'B')"><input type="radio" name="q38" value="B"><div class="opt-bubble">B</div>East</label>
+      <label class="option-label" onclick="pick(this,38,'C')"><input type="radio" name="q38" value="C"><div class="opt-bubble">C</div>South</label>
+      <label class="option-label" onclick="pick(this,38,'D')"><input type="radio" name="q38" value="D"><div class="opt-bubble">D</div>North-West</label>
+    </div>
+  </div>
+
+  <!-- Q39 -->
+  <div class="q-card" id="qc39" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 39</div>
+    <div class="q-text">Complete: Z, X, V, T, ?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,39,'A')"><input type="radio" name="q39" value="A"><div class="opt-bubble">A</div>S</label>
+      <label class="option-label" onclick="pick(this,39,'B')"><input type="radio" name="q39" value="B"><div class="opt-bubble">B</div>R</label>
+      <label class="option-label" onclick="pick(this,39,'C')"><input type="radio" name="q39" value="C"><div class="opt-bubble">C</div>Q</label>
+      <label class="option-label" onclick="pick(this,39,'D')"><input type="radio" name="q39" value="D"><div class="opt-bubble">D</div>P</label>
+    </div>
+  </div>
+
+  <!-- Q40 -->
+  <div class="q-card" id="qc40" style="--sec-color:var(--sec-b)">
+    <div class="q-number">Question 40</div>
+    <div class="q-text">Choose related: Doctor : Hospital :: Teacher : ?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,40,'A')"><input type="radio" name="q40" value="A"><div class="opt-bubble">A</div>Student</label>
+      <label class="option-label" onclick="pick(this,40,'B')"><input type="radio" name="q40" value="B"><div class="opt-bubble">B</div>School</label>
+      <label class="option-label" onclick="pick(this,40,'C')"><input type="radio" name="q40" value="C"><div class="opt-bubble">C</div>Book</label>
+      <label class="option-label" onclick="pick(this,40,'D')"><input type="radio" name="q40" value="D"><div class="opt-bubble">D</div>Office</label>
+    </div>
+  </div>
+
+  <!-- Section C -->
+  <div class="section-heading">
+    <div class="sec-dot" style="background:var(--sec-c)"></div>
+    <h2 style="color:var(--sec-c)">Section C — English Language</h2>
+    <div class="sec-line"></div>
+    <div class="sec-count">15 Questions</div>
+  </div>
+
+  <!-- Q41 -->
+  <div class="q-card" id="qc41" style="--sec-color:var(--sec-c)">
+    <div class="q-number">Question 41</div>
+    <div class="q-text">Synonym of "Smart".</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,41,'A')"><input type="radio" name="q41" value="A"><div class="opt-bubble">A</div>Clever</label>
+      <label class="option-label" onclick="pick(this,41,'B')"><input type="radio" name="q41" value="B"><div class="opt-bubble">B</div>Weak</label>
+      <label class="option-label" onclick="pick(this,41,'C')"><input type="radio" name="q41" value="C"><div class="opt-bubble">C</div>Slow</label>
+      <label class="option-label" onclick="pick(this,41,'D')"><input type="radio" name="q41" value="D"><div class="opt-bubble">D</div>Lazy</label>
+    </div>
+  </div>
+
+  <!-- Q42 -->
+  <div class="q-card" id="qc42" style="--sec-color:var(--sec-c)">
+    <div class="q-number">Question 42</div>
+    <div class="q-text">Antonym of "Strong".</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,42,'A')"><input type="radio" name="q42" value="A"><div class="opt-bubble">A</div>Powerful</label>
+      <label class="option-label" onclick="pick(this,42,'B')"><input type="radio" name="q42" value="B"><div class="opt-bubble">B</div>Weak</label>
+      <label class="option-label" onclick="pick(this,42,'C')"><input type="radio" name="q42" value="C"><div class="opt-bubble">C</div>Heavy</label>
+      <label class="option-label" onclick="pick(this,42,'D')"><input type="radio" name="q42" value="D"><div class="opt-bubble">D</div>Tall</label>
+    </div>
+  </div>
+
+  <!-- Q43 -->
+  <div class="q-card" id="qc43" style="--sec-color:var(--sec-c)">
+    <div class="q-number">Question 43</div>
+    <div class="q-text">Fill in the blank: She ___ a good singer.</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,43,'A')"><input type="radio" name="q43" value="A"><div class="opt-bubble">A</div>are</label>
+      <label class="option-label" onclick="pick(this,43,'B')"><input type="radio" name="q43" value="B"><div class="opt-bubble">B</div>am</label>
+      <label class="option-label" onclick="pick(this,43,'C')"><input type="radio" name="q43" value="C"><div class="opt-bubble">C</div>is</label>
+      <label class="option-label" onclick="pick(this,43,'D')"><input type="radio" name="q43" value="D"><div class="opt-bubble">D</div>were</label>
+    </div>
+  </div>
+
+  <!-- Q44 -->
+  <div class="q-card" id="qc44" style="--sec-color:var(--sec-c)">
+    <div class="q-number">Question 44</div>
+    <div class="q-text">Correct spelling:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,44,'A')"><input type="radio" name="q44" value="A"><div class="opt-bubble">A</div>Beautifull</label>
+      <label class="option-label" onclick="pick(this,44,'B')"><input type="radio" name="q44" value="B"><div class="opt-bubble">B</div>Beautiful</label>
+      <label class="option-label" onclick="pick(this,44,'C')"><input type="radio" name="q44" value="C"><div class="opt-bubble">C</div>Beutiful</label>
+      <label class="option-label" onclick="pick(this,44,'D')"><input type="radio" name="q44" value="D"><div class="opt-bubble">D</div>Beautifal</label>
+    </div>
+  </div>
+
+  <!-- Q45 -->
+  <div class="q-card" id="qc45" style="--sec-color:var(--sec-c)">
+    <div class="q-number">Question 45</div>
+    <div class="q-text">Identify adjective: "He is an honest man."</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,45,'A')"><input type="radio" name="q45" value="A"><div class="opt-bubble">A</div>He</label>
+      <label class="option-label" onclick="pick(this,45,'B')"><input type="radio" name="q45" value="B"><div class="opt-bubble">B</div>honest</label>
+      <label class="option-label" onclick="pick(this,45,'C')"><input type="radio" name="q45" value="C"><div class="opt-bubble">C</div>man</label>
+      <label class="option-label" onclick="pick(this,45,'D')"><input type="radio" name="q45" value="D"><div class="opt-bubble">D</div>is</label>
+    </div>
+  </div>
+
+  <!-- Q46 -->
+  <div class="q-card" id="qc46" style="--sec-color:var(--sec-c)">
+    <div class="q-number">Question 46</div>
+    <div class="q-text">Choose correct sentence:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,46,'A')"><input type="radio" name="q46" value="A"><div class="opt-bubble">A</div>They is playing.</label>
+      <label class="option-label" onclick="pick(this,46,'B')"><input type="radio" name="q46" value="B"><div class="opt-bubble">B</div>They are playing.</label>
+      <label class="option-label" onclick="pick(this,46,'C')"><input type="radio" name="q46" value="C"><div class="opt-bubble">C</div>They am playing.</label>
+      <label class="option-label" onclick="pick(this,46,'D')"><input type="radio" name="q46" value="D"><div class="opt-bubble">D</div>They were plays.</label>
+    </div>
+  </div>
+
+  <!-- Q47 -->
+  <div class="q-card" id="qc47" style="--sec-color:var(--sec-c)">
+    <div class="q-number">Question 47</div>
+    <div class="q-text">Synonym of "Quick".</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,47,'A')"><input type="radio" name="q47" value="A"><div class="opt-bubble">A</div>Fast</label>
+      <label class="option-label" onclick="pick(this,47,'B')"><input type="radio" name="q47" value="B"><div class="opt-bubble">B</div>Slow</label>
+      <label class="option-label" onclick="pick(this,47,'C')"><input type="radio" name="q47" value="C"><div class="opt-bubble">C</div>Weak</label>
+      <label class="option-label" onclick="pick(this,47,'D')"><input type="radio" name="q47" value="D"><div class="opt-bubble">D</div>Heavy</label>
+    </div>
+  </div>
+
+  <!-- Q48 -->
+  <div class="q-card" id="qc48" style="--sec-color:var(--sec-c)">
+    <div class="q-number">Question 48</div>
+    <div class="q-text">Antonym of "Victory".</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,48,'A')"><input type="radio" name="q48" value="A"><div class="opt-bubble">A</div>Win</label>
+      <label class="option-label" onclick="pick(this,48,'B')"><input type="radio" name="q48" value="B"><div class="opt-bubble">B</div>Success</label>
+      <label class="option-label" onclick="pick(this,48,'C')"><input type="radio" name="q48" value="C"><div class="opt-bubble">C</div>Defeat</label>
+      <label class="option-label" onclick="pick(this,48,'D')"><input type="radio" name="q48" value="D"><div class="opt-bubble">D</div>Achievement</label>
+    </div>
+  </div>
+
+  <!-- Q49 -->
+  <div class="q-card" id="qc49" style="--sec-color:var(--sec-c)">
+    <div class="q-number">Question 49</div>
+    <div class="q-text">Fill in blank: I saw ___ elephant.</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,49,'A')"><input type="radio" name="q49" value="A"><div class="opt-bubble">A</div>a</label>
+      <label class="option-label" onclick="pick(this,49,'B')"><input type="radio" name="q49" value="B"><div class="opt-bubble">B</div>an</label>
+      <label class="option-label" onclick="pick(this,49,'C')"><input type="radio" name="q49" value="C"><div class="opt-bubble">C</div>the</label>
+      <label class="option-label" onclick="pick(this,49,'D')"><input type="radio" name="q49" value="D"><div class="opt-bubble">D</div>no article</label>
+    </div>
+  </div>
+
+  <!-- Q50 -->
+  <div class="q-card" id="qc50" style="--sec-color:var(--sec-c)">
+    <div class="q-number">Question 50</div>
+    <div class="q-text">Correct tense: "He was reading."</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,50,'A')"><input type="radio" name="q50" value="A"><div class="opt-bubble">A</div>Present</label>
+      <label class="option-label" onclick="pick(this,50,'B')"><input type="radio" name="q50" value="B"><div class="opt-bubble">B</div>Future</label>
+      <label class="option-label" onclick="pick(this,50,'C')"><input type="radio" name="q50" value="C"><div class="opt-bubble">C</div>Past Continuous</label>
+      <label class="option-label" onclick="pick(this,50,'D')"><input type="radio" name="q50" value="D"><div class="opt-bubble">D</div>Present Continuous</label>
+    </div>
+  </div>
+
+  <!-- Q51 -->
+  <div class="q-card" id="qc51" style="--sec-color:var(--sec-c)">
+    <div class="q-number">Question 51</div>
+    <div class="q-text">Opposite of "Rich".</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,51,'A')"><input type="radio" name="q51" value="A"><div class="opt-bubble">A</div>Wealthy</label>
+      <label class="option-label" onclick="pick(this,51,'B')"><input type="radio" name="q51" value="B"><div class="opt-bubble">B</div>Smart</label>
+      <label class="option-label" onclick="pick(this,51,'C')"><input type="radio" name="q51" value="C"><div class="opt-bubble">C</div>Poor</label>
+      <label class="option-label" onclick="pick(this,51,'D')"><input type="radio" name="q51" value="D"><div class="opt-bubble">D</div>Tall</label>
+    </div>
+  </div>
+
+  <!-- Q52 -->
+  <div class="q-card" id="qc52" style="--sec-color:var(--sec-c)">
+    <div class="q-number">Question 52</div>
+    <div class="q-text">Choose noun: "Riya sings beautifully."</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,52,'A')"><input type="radio" name="q52" value="A"><div class="opt-bubble">A</div>Riya</label>
+      <label class="option-label" onclick="pick(this,52,'B')"><input type="radio" name="q52" value="B"><div class="opt-bubble">B</div>sings</label>
+      <label class="option-label" onclick="pick(this,52,'C')"><input type="radio" name="q52" value="C"><div class="opt-bubble">C</div>beautifully</label>
+      <label class="option-label" onclick="pick(this,52,'D')"><input type="radio" name="q52" value="D"><div class="opt-bubble">D</div>none</label>
+    </div>
+  </div>
+
+  <!-- Q53 -->
+  <div class="q-card" id="qc53" style="--sec-color:var(--sec-c)">
+    <div class="q-number">Question 53</div>
+    <div class="q-text">Correct spelling:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,53,'A')"><input type="radio" name="q53" value="A"><div class="opt-bubble">A</div>Recieve</label>
+      <label class="option-label" onclick="pick(this,53,'B')"><input type="radio" name="q53" value="B"><div class="opt-bubble">B</div>Receive</label>
+      <label class="option-label" onclick="pick(this,53,'C')"><input type="radio" name="q53" value="C"><div class="opt-bubble">C</div>Receeve</label>
+      <label class="option-label" onclick="pick(this,53,'D')"><input type="radio" name="q53" value="D"><div class="opt-bubble">D</div>Receve</label>
+    </div>
+  </div>
+
+  <!-- Q54 -->
+  <div class="q-card" id="qc54" style="--sec-color:var(--sec-c)">
+    <div class="q-number">Question 54</div>
+    <div class="q-text">Meaning of "Honest".</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,54,'A')"><input type="radio" name="q54" value="A"><div class="opt-bubble">A</div>Truthful</label>
+      <label class="option-label" onclick="pick(this,54,'B')"><input type="radio" name="q54" value="B"><div class="opt-bubble">B</div>Angry</label>
+      <label class="option-label" onclick="pick(this,54,'C')"><input type="radio" name="q54" value="C"><div class="opt-bubble">C</div>Clever</label>
+      <label class="option-label" onclick="pick(this,54,'D')"><input type="radio" name="q54" value="D"><div class="opt-bubble">D</div>Lazy</label>
+    </div>
+  </div>
+
+  <!-- Q55 -->
+  <div class="q-card" id="qc55" style="--sec-color:var(--sec-c)">
+    <div class="q-number">Question 55</div>
+    <div class="q-text">Fill in blank: We ___ going to market.</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,55,'A')"><input type="radio" name="q55" value="A"><div class="opt-bubble">A</div>is</label>
+      <label class="option-label" onclick="pick(this,55,'B')"><input type="radio" name="q55" value="B"><div class="opt-bubble">B</div>are</label>
+      <label class="option-label" onclick="pick(this,55,'C')"><input type="radio" name="q55" value="C"><div class="opt-bubble">C</div>am</label>
+      <label class="option-label" onclick="pick(this,55,'D')"><input type="radio" name="q55" value="D"><div class="opt-bubble">D</div>was</label>
+    </div>
+  </div>
+
+  <!-- Section D -->
+  <div class="section-heading">
+    <div class="sec-dot" style="background:var(--sec-d)"></div>
+    <h2 style="color:var(--sec-d)">Section D — General Knowledge</h2>
+    <div class="sec-line"></div>
+    <div class="sec-count">5 Questions</div>
+  </div>
+
+  <!-- Q56 -->
+  <div class="q-card" id="qc56" style="--sec-color:var(--sec-d)">
+    <div class="q-number">Question 56</div>
+    <div class="q-text">National bird of India:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,56,'A')"><input type="radio" name="q56" value="A"><div class="opt-bubble">A</div>Crow</label>
+      <label class="option-label" onclick="pick(this,56,'B')"><input type="radio" name="q56" value="B"><div class="opt-bubble">B</div>Peacock</label>
+      <label class="option-label" onclick="pick(this,56,'C')"><input type="radio" name="q56" value="C"><div class="opt-bubble">C</div>Eagle</label>
+      <label class="option-label" onclick="pick(this,56,'D')"><input type="radio" name="q56" value="D"><div class="opt-bubble">D</div>Sparrow</label>
+    </div>
+  </div>
+
+  <!-- Q57 -->
+  <div class="q-card" id="qc57" style="--sec-color:var(--sec-d)">
+    <div class="q-number">Question 57</div>
+    <div class="q-text">Capital of West Bengal:</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,57,'A')"><input type="radio" name="q57" value="A"><div class="opt-bubble">A</div>Mumbai</label>
+      <label class="option-label" onclick="pick(this,57,'B')"><input type="radio" name="q57" value="B"><div class="opt-bubble">B</div>Chennai</label>
+      <label class="option-label" onclick="pick(this,57,'C')"><input type="radio" name="q57" value="C"><div class="opt-bubble">C</div>Kolkata</label>
+      <label class="option-label" onclick="pick(this,57,'D')"><input type="radio" name="q57" value="D"><div class="opt-bubble">D</div>Patna</label>
+    </div>
+  </div>
+
+  <!-- Q58 -->
+  <div class="q-card" id="qc58" style="--sec-color:var(--sec-d)">
+    <div class="q-number">Question 58</div>
+    <div class="q-text">Which planet is known as Red Planet?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,58,'A')"><input type="radio" name="q58" value="A"><div class="opt-bubble">A</div>Earth</label>
+      <label class="option-label" onclick="pick(this,58,'B')"><input type="radio" name="q58" value="B"><div class="opt-bubble">B</div>Venus</label>
+      <label class="option-label" onclick="pick(this,58,'C')"><input type="radio" name="q58" value="C"><div class="opt-bubble">C</div>Mars</label>
+      <label class="option-label" onclick="pick(this,58,'D')"><input type="radio" name="q58" value="D"><div class="opt-bubble">D</div>Saturn</label>
+    </div>
+  </div>
+
+  <!-- Q59 -->
+  <div class="q-card" id="qc59" style="--sec-color:var(--sec-d)">
+    <div class="q-number">Question 59</div>
+    <div class="q-text">Who wrote the National Anthem of India?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,59,'A')"><input type="radio" name="q59" value="A"><div class="opt-bubble">A</div>Gandhi</label>
+      <label class="option-label" onclick="pick(this,59,'B')"><input type="radio" name="q59" value="B"><div class="opt-bubble">B</div>Tagore</label>
+      <label class="option-label" onclick="pick(this,59,'C')"><input type="radio" name="q59" value="C"><div class="opt-bubble">C</div>Nehru</label>
+      <label class="option-label" onclick="pick(this,59,'D')"><input type="radio" name="q59" value="D"><div class="opt-bubble">D</div>Bose</label>
+    </div>
+  </div>
+
+  <!-- Q60 -->
+  <div class="q-card" id="qc60" style="--sec-color:var(--sec-d)">
+    <div class="q-number">Question 60</div>
+    <div class="q-text">How many states are there in India currently?</div>
+    <div class="options-grid">
+      <label class="option-label" onclick="pick(this,60,'A')"><input type="radio" name="q60" value="A"><div class="opt-bubble">A</div>26</label>
+      <label class="option-label" onclick="pick(this,60,'B')"><input type="radio" name="q60" value="B"><div class="opt-bubble">B</div>27</label>
+      <label class="option-label" onclick="pick(this,60,'C')"><input type="radio" name="q60" value="C"><div class="opt-bubble">C</div>28</label>
+      <label class="option-label" onclick="pick(this,60,'D')"><input type="radio" name="q60" value="D"><div class="opt-bubble">D</div>29</label>
+    </div>
+  </div>
+
+  <div id="submit-area">
+    <button id="submit-btn" onclick="submitExam()">Submit Exam</button>
+    <div id="unanswered-warn">⚠️ Please answer all 60 questions before submitting.</div>
+  </div>
+</main>
+
+<!-- ── RESULT PANEL ── -->
+<div id="result-panel">
+  <div class="score-card">
+    <div class="score-label">YOUR TOTAL SCORE</div>
+    <div class="score-number" id="score-num">0</div>
+    <div class="score-total">out of 60</div>
+    <div class="grade-tag" id="grade-tag"></div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-box">
+      <div class="stat-val" id="stat-correct" style="color:var(--correct)">0</div>
+      <div class="stat-lbl">✅ Correct</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="stat-wrong" style="color:var(--wrong)">0</div>
+      <div class="stat-lbl">❌ Wrong</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="stat-skip" style="color:var(--muted)">0</div>
+      <div class="stat-lbl">⬜ Skipped</div>
+    </div>
+  </div>
+
+  <div class="sec-breakdown">
+    <h3>Section-wise Performance</h3>
+    <div class="breakdown-row">
+      <div class="bd-name" style="color:var(--sec-a)">Quantitative Aptitude</div>
+      <div class="bd-bar-wrap"><div class="bd-bar" id="bd-a" style="background:var(--sec-a)"></div></div>
+      <div class="bd-score" id="bds-a"></div>
+    </div>
+    <div class="breakdown-row">
+      <div class="bd-name" style="color:var(--sec-b)">Logical Reasoning</div>
+      <div class="bd-bar-wrap"><div class="bd-bar" id="bd-b" style="background:var(--sec-b)"></div></div>
+      <div class="bd-score" id="bds-b"></div>
+    </div>
+    <div class="breakdown-row">
+      <div class="bd-name" style="color:var(--sec-c)">English Language</div>
+      <div class="bd-bar-wrap"><div class="bd-bar" id="bd-c" style="background:var(--sec-c)"></div></div>
+      <div class="bd-score" id="bds-c"></div>
+    </div>
+    <div class="breakdown-row">
+      <div class="bd-name" style="color:var(--sec-d)">General Knowledge</div>
+      <div class="bd-bar-wrap"><div class="bd-bar" id="bd-d" style="background:var(--sec-d)"></div></div>
+      <div class="bd-score" id="bds-d"></div>
+    </div>
+  </div>
+
+  <div class="result-review-title">📝 Answer Review</div>
+  <!-- review cards will be cloned here -->
+  <div id="review-area"></div>
+
+  <button id="retake-btn" onclick="retake()">🔄 Retake Exam</button>
+</div>
+
+<!-- Nav dots -->
+<div id="nav-dots"></div>
+
+<script>
+// ── ANSWER KEY ──
+const ANS = {
+  1:'C',2:'C',3:'C',4:'C',5:'C',6:'C',7:'C',8:'C',9:'C',10:'C',
+  11:'C',12:'C',13:'C',14:'C',15:'C',16:'C',17:'D',18:'C',19:'C',20:'C',
+  21:'D',22:'A',23:'B',24:'C',25:'C',26:'D',27:'C',28:'A',29:'D',30:'C',
+  31:'B',32:'C',33:'C',34:'C',35:'A',36:'C',37:'D',38:'B',39:'B',40:'B',
+  41:'A',42:'B',43:'C',44:'B',45:'B',46:'B',47:'A',48:'C',49:'B',50:'C',
+  51:'C',52:'A',53:'B',54:'A',55:'B',
+  56:'B',57:'C',58:'C',59:'B',60:'C'
+};
+
+const userAns = {};
+let answered = 0;
+let timerInterval;
+let timeLeft = 3600; // 60 minutes
+
+// ── BUILD NAV DOTS ──
+const dotsContainer = document.getElementById('nav-dots');
+for (let i = 1; i <= 60; i++) {
+  const d = document.createElement('div');
+  d.className = 'nav-dot';
+  d.id = 'dot' + i;
+  d.title = 'Q' + i;
+  d.onclick = () => document.getElementById('qc' + i).scrollIntoView({behavior:'smooth', block:'center'});
+  dotsContainer.appendChild(d);
+}
+
+// ── TIMER ──
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = String(Math.floor(timeLeft / 60)).padStart(2,'0');
+    const s = String(timeLeft % 60).padStart(2,'0');
+    const disp = document.getElementById('timer-display');
+    disp.textContent = m + ':' + s;
+    if (timeLeft <= 300) disp.classList.add('danger');
+    if (timeLeft <= 0) { clearInterval(timerInterval); submitExam(true); }
+  }, 1000);
+}
+startTimer();
+
+// ── PICK ANSWER ──
+function pick(label, qnum, opt) {
+  const card = document.getElementById('qc' + qnum);
+  const labels = card.querySelectorAll('.option-label');
+  labels.forEach(l => l.classList.remove('selected'));
+  label.classList.add('selected');
+  if (!userAns[qnum]) answered++;
+  userAns[qnum] = opt;
+  card.classList.add('answered');
+  // update dot
+  document.getElementById('dot' + qnum).classList.add('done');
+  // update progress
+  document.getElementById('prog-text').textContent = answered + ' / 60 answered';
+  document.getElementById('progress-fill').style.width = (answered / 60 * 100) + '%';
+}
+
+// ── SUBMIT ──
+function submitExam(forced = false) {
+  if (!forced && answered < 60) {
+    document.getElementById('unanswered-warn').style.display = 'block';
+    return;
+  }
+  clearInterval(timerInterval);
+  document.getElementById('exam-main').style.display = 'none';
+  document.getElementById('nav-dots').style.display = 'none';
+  document.getElementById('progress-area').style.display = 'none';
+  document.getElementById('timer-bar').style.display = 'none';
+
+  // Calculate
+  let correct = 0, wrong = 0, skip = 0;
+  let secA = 0, secB = 0, secC = 0, secD = 0;
+
+  for (let i = 1; i <= 60; i++) {
+    const ua = userAns[i] || null;
+    const ca = ANS[i];
+    if (!ua) skip++;
+    else if (ua === ca) {
+      correct++;
+      if (i <= 20) secA++;
+      else if (i <= 40) secB++;
+      else if (i <= 55) secC++;
+      else secD++;
+    } else wrong++;
+  }
+
+  // Animate score
+  const scoreEl = document.getElementById('score-num');
+  let cur = 0;
+  const inc = setInterval(() => {
+    cur = Math.min(cur + 1, correct);
+    scoreEl.textContent = cur;
+    if (cur >= correct) clearInterval(inc);
+  }, 30);
+
+  document.getElementById('stat-correct').textContent = correct;
+  document.getElementById('stat-wrong').textContent = wrong;
+  document.getElementById('stat-skip').textContent = skip;
+
+  // Grade
+  const pct = (correct / 60) * 100;
+  const gt = document.getElementById('grade-tag');
+  if (pct >= 90) { gt.textContent = '🏆 Outstanding!'; gt.style.background = '#f7b731'; gt.style.color = '#0f0e17'; }
+  else if (pct >= 75) { gt.textContent = '🌟 Excellent!'; gt.style.background = '#2ecc71'; gt.style.color = '#fff'; }
+  else if (pct >= 60) { gt.textContent = '👍 Good Job!'; gt.style.background = '#3498db'; gt.style.color = '#fff'; }
+  else if (pct >= 40) { gt.textContent = '📚 Keep Practicing'; gt.style.background = '#9b59b6'; gt.style.color = '#fff'; }
+  else { gt.textContent = '💪 Don\'t Give Up!'; gt.style.background = '#e74c3c'; gt.style.color = '#fff'; }
+
+  // Section bars (animate after slight delay)
+  setTimeout(() => {
+    document.getElementById('bd-a').style.width = (secA / 20 * 100) + '%';
+    document.getElementById('bd-b').style.width = (secB / 20 * 100) + '%';
+    document.getElementById('bd-c').style.width = (secC / 15 * 100) + '%';
+    document.getElementById('bd-d').style.width = (secD / 5 * 100) + '%';
+  }, 200);
+  document.getElementById('bds-a').textContent = secA + '/20';
+  document.getElementById('bds-b').textContent = secB + '/20';
+  document.getElementById('bds-c').textContent = secC + '/15';
+  document.getElementById('bds-d').textContent = secD + '/5';
+
+  // Build review
+  buildReview();
+
+  document.getElementById('result-panel').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function buildReview() {
+  const area = document.getElementById('review-area');
+  area.innerHTML = '';
+  // option texts stored separately since we can't query hidden cards
+  const qData = [
+    // sec A
+    {t:'Find 20% of 750.',opts:['120','140','150','160']},
+    {t:'A product costing ₹1200 is sold at ₹1380. Profit %:',opts:['10%','12%','15%','18%']},
+    {t:'Ratio boys:girls = 5:4. Boys = 25, girls = ?',opts:['15','18','20','22']},
+    {t:'Average of 15,25,35,45,55:',opts:['25','30','35','40']},
+    {t:'Train covers 240 km in 4 hrs. Speed:',opts:['50 km/h','55 km/h','60 km/h','65 km/h']},
+    {t:'SI on ₹2000 at 5% for 2 years:',opts:['₹150','₹180','₹200','₹250']},
+    {t:'Find 35% of 400.',opts:['120','130','140','150']},
+    {t:'5 workers in 10 days, 1 worker takes:',opts:['2 days','10 days','50 days','25 days']},
+    {t:'Solve: 24 × 5 ÷ 6',opts:['15','18','20','25']},
+    {t:'Square root of 144:',opts:['10','11','12','13']},
+    {t:'Next: 3,6,12,24,?',opts:['36','42','48','54']},
+    {t:'10% discount on ₹500. Final price:',opts:['₹400','₹425','₹450','₹475']},
+    {t:'x=15, y=7, x+y=?',opts:['20','21','22','23']},
+    {t:'180 km in 3 hrs. Speed:',opts:['50 km/h','55 km/h','60 km/h','65 km/h']},
+    {t:'15% of 300:',opts:['35','40','45','50']},
+    {t:'Sum doubles in 5 years SI. Rate:',opts:['10%','15%','20%','25%']},
+    {t:'Solve: 18 + 12 ÷ 3',opts:['10','18','20','22']},
+    {t:'Perimeter of square side 8 cm:',opts:['24 cm','28 cm','32 cm','36 cm']},
+    {t:'Cube of 3:',opts:['9','18','27','36']},
+    {t:'Next: 5,10,20,40,?',opts:['60','70','80','90']},
+    // sec B
+    {t:'Odd one out: Rose, Lily, Lotus, Potato',opts:['Rose','Lily','Lotus','Potato']},
+    {t:'CAT=DBU, SUN=?',opts:['TVO','TVN','TWM','UVP']},
+    {t:'Next: 2,4,6,8,?',opts:['9','10','12','14']},
+    {t:'Rahul > Aman, Rahul < Vivek. Tallest?',opts:['Rahul','Aman','Vivek','Cannot say']},
+    {t:'Opposite of North:',opts:['East','West','South','North-East']},
+    {t:'Next: 5,10,15,20,?',opts:['21','22','24','25']},
+    {t:'Bird:Fly :: Fish:?',opts:['Jump','Crawl','Swim','Walk']},
+    {t:'BOOK=CPPL, BALL=?',opts:['CBMM','DANN','CBMM','DBNN']},
+    {t:'Odd one out: Circle,Rectangle,Triangle,Banana',opts:['Circle','Rectangle','Triangle','Banana']},
+    {t:'Next letter: A,D,G,J,?',opts:['K','L','M','N']},
+    {t:'Wednesday + 8 days:',opts:['Wednesday','Thursday','Friday','Saturday']},
+    {t:'Clock at 6 PM. Angle between hands:',opts:['90°','120°','180°','360°']},
+    {t:'Next: 1,1,2,3,5,?',opts:['6','7','8','9']},
+    {t:'Different one: Mango,Apple,Carrot,Banana',opts:['Mango','Apple','Carrot','Banana']},
+    {t:'PEN=QFO, MAP=?',opts:['NBQ','NBO','NBP','OAQ']},
+    {t:'Next: 4,8,16,32,?',opts:['48','56','64','72']},
+    {t:'Smallest:',opts:['0.2','0.02','0.002','0.0002']},
+    {t:'Opposite of West:',opts:['North','East','South','North-West']},
+    {t:'Next: Z,X,V,T,?',opts:['S','R','Q','P']},
+    {t:'Doctor:Hospital :: Teacher:?',opts:['Student','School','Book','Office']},
+    // sec C
+    {t:'Synonym of "Smart"',opts:['Clever','Weak','Slow','Lazy']},
+    {t:'Antonym of "Strong"',opts:['Powerful','Weak','Heavy','Tall']},
+    {t:'She ___ a good singer.',opts:['are','am','is','were']},
+    {t:'Correct spelling:',opts:['Beautifull','Beautiful','Beutiful','Beautifal']},
+    {t:'Adjective in "He is an honest man."',opts:['He','honest','man','is']},
+    {t:'Correct sentence:',opts:['They is playing.','They are playing.','They am playing.','They were plays.']},
+    {t:'Synonym of "Quick"',opts:['Fast','Slow','Weak','Heavy']},
+    {t:'Antonym of "Victory"',opts:['Win','Success','Defeat','Achievement']},
+    {t:'I saw ___ elephant.',opts:['a','an','the','no article']},
+    {t:'"He was reading." – Tense:',opts:['Present','Future','Past Continuous','Present Continuous']},
+    {t:'Opposite of "Rich"',opts:['Wealthy','Smart','Poor','Tall']},
+    {t:'Noun in "Riya sings beautifully."',opts:['Riya','sings','beautifully','none']},
+    {t:'Correct spelling:',opts:['Recieve','Receive','Receeve','Receve']},
+    {t:'Meaning of "Honest"',opts:['Truthful','Angry','Clever','Lazy']},
+    {t:'We ___ going to market.',opts:['is','are','am','was']},
+    // sec D
+    {t:'National bird of India:',opts:['Crow','Peacock','Eagle','Sparrow']},
+    {t:'Capital of West Bengal:',opts:['Mumbai','Chennai','Kolkata','Patna']},
+    {t:'Red Planet:',opts:['Earth','Venus','Mars','Saturn']},
+    {t:'National Anthem written by:',opts:['Gandhi','Tagore','Nehru','Bose']},
+    {t:'States in India currently:',opts:['26','27','28','29']}
+  ];
+
+  const letters = ['A','B','C','D'];
+  const secColors = [
+    ...Array(20).fill('var(--sec-a)'),
+    ...Array(20).fill('var(--sec-b)'),
+    ...Array(15).fill('var(--sec-c)'),
+    ...Array(5).fill('var(--sec-d)')
+  ];
+
+  for (let i = 1; i <= 60; i++) {
+    const q = qData[i-1];
+    const ca = ANS[i];
+    const ua = userAns[i] || null;
+    const isCorrect = ua === ca;
+    const isSkip = !ua;
+
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.style.setProperty('--sec-color', secColors[i-1]);
+
+    let optHTML = '';
+    letters.forEach((l, idx) => {
+      const isCA = l === ca;
+      const isUA = l === ua;
+      let cls = 'option-label';
+      if (isCA) cls += ' correct-ans';
+      else if (isUA && !isCorrect) cls += ' wrong-ans';
+      optHTML += `<div class="${cls}"><div class="opt-bubble">${l}</div>${q.opts[idx]}</div>`;
+    });
+
+    const statusIcon = isSkip ? '⬜' : isCorrect ? '✅' : '❌';
+
+    card.innerHTML = `
+      <div class="q-number">Question ${i} &nbsp; ${statusIcon}</div>
+      <div class="q-text">${q.t}</div>
+      <div class="options-grid">${optHTML}</div>
+    `;
+    area.appendChild(card);
+  }
+}
+
+function retake() {
+  location.reload();
+}
+</script>
+</body>
+</html>
